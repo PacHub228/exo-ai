@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {parseLrc,currentLine,commandFor,signature} from '../web/timing.js';
+const basic=parseLrc('[ar:ARTIST]\n[00:02.00][00:14.00]Проверка строк\n[00:04.25]\n[00:06,50]Снова здесь');
+assert.equal(currentLine(basic,.5),null);
+assert.equal(currentLine(basic,2.1).text,'Проверка строк');
+assert.equal(currentLine(basic,4.5).text,'');
+assert.equal(currentLine(basic,6.51).text,'Снова здесь');
+assert.equal(currentLine(basic,14).text,'Проверка строк');
+assert.equal(currentLine(basic,24),null);
+const enhanced=parseLrc('[offset:100]\n[00:01.00]<00:01.00>Проверка <00:02.50>слов<00:03.00>\n[00:03.05]');
+const check=currentLine(enhanced,1.1);
+assert.equal(check.text.slice(0,check.split),'Проверка ');
+assert.equal(currentLine(enhanced,2.41).split,'Проверка слов'.length);
+assert.ok(check.aperture>=0&&check.aperture<=1);
+for(const [text,cmd] of Object.entries({'Руки вверх!':'hands','Прыгаем':'jump','Подпевайте':'sing','Фонарики':'light','Дайте волну':'wave','Привет':'cheer'}))assert.equal(commandFor(text),cmd);
+assert.notEqual(signature('Первый'),signature('Второй'));
+console.log('OK: lyrics, seek, word timestamps, offset, voice intents');

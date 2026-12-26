@@ -1,0 +1,13 @@
+# CPython 3.12 x64 for Windows
+numpy==2.3.5
+PyAudioWPatch==0.2.12.9
+vosk==0.3.45
+yandex-music==3.3.1
+certifi>=2025.1.31
+winrt-runtime==4.2.1
+winrt-Windows.Foundation==4!10.0.28000.3231
+winrt-Windows.Foundation.Collections==4!10.0.28000.3231
+winrt-Windows.Media==4!10.0.28000.3231
+winrt-Windows.Media.Control==4!10.0.28000.3231
+winrt-Windows.Media.SpeechSynthesis==4!10.0.28000.3231
+winrt-Windows.Storage.Streams==4!10.0.28000.3231

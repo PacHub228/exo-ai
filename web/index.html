@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ЭХО 2.1 • Диджейский зал</title><link rel="icon" href="echo.ico"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="club"></canvas><div id="shade"></div>
+<div id="loading"><b>ЭХО</b><span>Включаем свет в зале…</span></div>
+<div id="hud">
+<header>
+<div class="brand"><svg viewBox="0 0 42 36" width="38"><path d="M3 15v6m6-12v18m6-24v30m6-22v14m6-18v22m6-17v12m6-8v4" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>ЭХО</div>
+<button id="source" class="glass source" title="Источник звука"><i></i><span id="sourceName">Windows</span> <svg data-icon="down"></svg></button>
+<div class="spacer"></div>
+<div id="people" class="glass"><svg data-icon="people"></svg><strong id="count">—</strong><span>в зале</span></div>
+<button class="round glass" id="camera" title="Сменить ракурс (C)"><svg data-icon="cam"></svg></button>
+<button class="round glass" id="settings" title="Настройки и подсказки"><svg data-icon="tune"></svg></button>
+<button class="round glass" id="full" title="Во весь экран (F)"><svg data-icon="full"></svg></button>
+</header>
+<section class="top">
+<div id="playerStack">
+<div class="player glass">
+  <div class="info"><div id="track">В ожидании трека</div><div id="artist">Включи музыку или открой файл</div></div>
+  <div class="transport"><button id="prev" title="Назад"><svg data-icon="prev"></svg></button><button id="play" title="Воспроизведение"><svg data-icon="play"></svg></button><button id="next" title="Вперёд"><svg data-icon="next"></svg></button></div>
+  <div class="duration"><span id="now">0:00</span><div id="progress"><div></div></div><span id="end">0:00</span></div>
+</div>
+<div id="caption" class="glass" hidden aria-label="Текст трека"></div>
+</div>
+<div class="vibe glass">
+  <div class="row"><svg data-icon="bolt"></svg><b>Энергия зала</b><div class="spacer"></div><strong id="energy">0%</strong></div>
+  <div id="meter"></div>
+  <div class="row small"><span id="crowd">Зал собирается</span><div class="spacer"></div><span id="bpm">— BPM</span></div>
+</div>
+</section>
+<div id="bottom">
+  <div id="listen"><svg data-icon="mic"></svg><span id="micText">Слушаю</span><div id="micMeter"><span></span></div></div>
+  <div id="bar">
+    <button id="talk" class="action"><svg data-icon="mic"></svg><span>Сказать в зал</span><kbd>Space</kbd></button>
+    <div id="commands" class="glass">
+      <button data-cmd="hands" title="Руки вверх!"><svg data-icon="hands"></svg><span>Руки</span><kbd>1</kbd></button>
+      <button data-cmd="jump" title="Прыгаем!"><svg data-icon="jump"></svg><span>Прыжки</span><kbd>2</kbd></button>
+      <button data-cmd="sing" title="Поём вместе!"><svg data-icon="sing"></svg><span>Хор</span><kbd>3</kbd></button>
+      <button data-cmd="light" title="Включаем фонарики!"><svg data-icon="light"></svg><span>Фонарики</span><kbd>4</kbd></button>
+      <button data-cmd="wave" title="Волна"><svg data-icon="wave"></svg><span>Волна</span><kbd>5</kbd></button>
+    </div>
+    <button id="blast" class="action glass" title="Конфетти"><svg data-icon="confetti"></svg><span>Конфетти</span><kbd>6</kbd></button>
+  </div>
+  <div id="tip">Зажми пробел и крикни «Руки вверх!»<em>•</em> C — камера <em>•</em> H — скрыть панель</div>
+</div>
+</div>
+<div id="toast" role="status"></div>
+<aside id="panel" class="glass" hidden>
+  <div class="row"><h2>Пульт диджея</h2><div class="spacer"></div><button id="close" class="round" title="Закрыть"><svg data-icon="close"></svg></button></div>
+  <section id="account">
+    <div class="row"><span class="yaLogo" aria-hidden="true">Я</span><strong>Яндекс Музыка</strong><div class="spacer"></div><button id="signOut" hidden>Выйти</button></div>
+    <p id="accountInfo" role="status">Подключение…</p>
+    <div id="signInArea" hidden>
+      <label>Запомнить на этом компьютере<input id="remember" type="checkbox"></label>
+      <button id="signIn" class="wide">Войти в Яндекс Музыку</button>
+    </div>
+    <div id="confirmArea" hidden>
+      <div id="pairing" hidden>
+        <div class="row codeLine"><code id="deviceCode"></code><button id="copyCode">Скопировать</button></div>
+        <a id="openYa" target="_blank" rel="noopener noreferrer" class="wide">Открыть Яндекс ID ↗</a>
+        <p>«ЭХО» использует неофициальную библиотеку. Яндекс может показать «Яндекс Музыка для Android». Проверь аккаунт и права доступа.</p>
+      </div>
+      <div class="row"><span id="timeLeft"></span><div class="spacer"></div><button id="cancelLogin">Отменить</button></div>
+    </div>
+  </section>
+  <h3>Музыка</h3>
+  <div id="modes" class="options">
+    <button data-mode="system">Windows</button><button data-mode="file">Мой файл</button><button data-mode="demo">Демо</button>
+  </div>
+  <p id="modeHint"></p>
+  <select id="device" aria-label="Звуковой выход"></select>
+  <input id="audioFile" type="file" accept="audio/*,.wav,.mp3,.ogg,.flac,.m4a" multiple hidden>
+  <button id="choose" class="wide" hidden>Выбрать треки</button>
+  <div id="choirBox" hidden><label>Голоса зала <input type="range" min="0" max="100" value="44" id="chorusMix"></label><p>Объёмный хор из твоего трека в моменты подпевания.</p></div>
+  <div class="row"><button id="addLrc" class="wide">Загрузить текст .lrc</button><button id="resetLrc" title="Отключить текст" hidden>Снять</button></div>
+  <input id="lyricsFile" type="file" accept=".lrc" hidden>
+  <p id="lrcState">Синхронизация по звуку. Для точных строк загрузи файл LRC к текущему треку.</p>
+  <button id="retryLyrics" class="wide" hidden>Повторить поиск текста</button>
+  <label>Выкрики зала <input type="range" min="0" max="100" value="34" id="callGain"><output id="callVal">34 %</output></label>
+  <p>На коротких акцентах зал подхватывает слова. Яндекс Музыка и резервный поиск LRCLIB используют название и исполнителя. Аудио остаётся на компьютере.</p>
+  <label id="offsetLabel" hidden>Сдвиг текста <input id="offset" type="range" min="-4" max="4" step=".1" value="0"><output id="offsetVal">0 с</output></label>
+  <h3>Зал</h3>
+  <div class="options" id="lights">
+    <button data-scene="-1">Авто</button><button data-scene="0">Неон</button><button data-scene="1">Огонь</button><button data-scene="2">Лёд</button><button data-scene="3">Сирень</button>
+  </div>
+  <label>Движение камеры <input id="drift" type="checkbox" checked></label>
+  <label>Качество <select id="quality"><option value=".68">Экономное</option><option value="1" selected>Стандарт</option><option value="1.25">Высокое</option></select></label>
+  <div id="stats"></div>
+  <h3>Связь с залом</h3>
+  <p id="micHint"></p>
+  <label>Услышать свой выкрик с эхом <input id="monitor" type="checkbox"></label>
+  <p>Зажми пробел или кнопку микрофона, скажи «Руки вверх», «Прыгаем», «Поём», «Фонарики», «Волна» или «Шуму» и отпусти. Звук обрабатывается на компьютере, запись не сохраняется.</p>
+  <form id="phrase"><input id="message" maxlength="36" placeholder="Напиши свой выкрик…" autocomplete="off"><button>В зал</button></form>
+  <p>Тяни мышью, чтобы оглядеться. Колесо меняет приближение. Двойной щелчок по сцене возвращает исходный вид. F — полный экран, H — убрать интерфейс, C — следующий ракурс.</p>
+  <footer id="projectCredit">Открытый проект от <a href="https://github.com/PacHub228/exo-ai" target="_blank" rel="noopener noreferrer">PacHub228</a></footer>
+</aside>
+<audio id="filePlayer" preload="auto"></audio>
+<script type="module" src="main.js"></script>
+</body></html>

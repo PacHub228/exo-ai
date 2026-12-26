@@ -1,0 +1,42 @@
+const {chromium}=require('playwright');
+const startServer=require('./server.cjs');
+const assert=require('node:assert/strict');
+const py=startServer();
+(async()=>{
+  let browser;
+  try {
+    const url=await py.ready;
+    browser=await chromium.launch({channel:'msedge',headless:true,args:['--enable-webgl','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-background-timer-throttling']});
+    const p=await browser.newPage({viewport:{width:1440,height:840}});
+    await p.addInitScript(()=>{window.ticks=[];function check(t){window.ticks.push(t);requestAnimationFrame(check)}requestAnimationFrame(check)});
+    const errors=[];
+    p.on('pageerror',e=>{errors.push(e.message);console.log('JS error',e.stack)});
+    p.on('console',e=>{if(['warning','error'].includes(e.type()))console.log('web',e.text().slice(-600))});
+    p.setDefaultTimeout(28000);
+    await p.goto(url);
+    await p.waitForSelector('#loading[hidden]',{state:'attached'});
+    console.log("loaded",await p.locator('#count').textContent());
+    await p.waitForTimeout(1400);
+    await p.screenshot({path:'tests/lounge.png'});
+    await p.click('#settings');
+    await p.click('[data-mode=demo]');
+    await p.keyboard.press('5');
+    await p.waitForTimeout(2000);
+    await p.screenshot({path:'tests/stage.png'});
+    await p.keyboard.press('c');
+    await p.keyboard.press('3');
+    await p.waitForTimeout(1600);
+    await p.screenshot({path:'tests/fans.png'});
+    console.log('crowd',await p.locator('#stats').textContent());
+    console.log('gfx',await p.evaluate(()=>{let g=document.querySelector('canvas').getContext('webgl2');return g.getParameter(g.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL)}));
+    await p.keyboard.press('c');
+    await p.keyboard.press('6');await p.keyboard.press('h');
+    await p.waitForTimeout(1300);
+    await p.screenshot({path:'tests/balcony.png'});
+    console.log("fps",await p.evaluate(()=>1000*ticks.length/(ticks.at(-1)-ticks[0])));
+    await p.keyboard.press('h');
+    await p.click('#settings');
+    await p.screenshot({path:'tests/settings.png'});
+    assert.deepEqual(errors,[]);
+  } finally {await browser?.close();py.kill();}
+})().catch(err=>{console.error(err.message);process.exitCode=1});

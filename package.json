@@ -1,0 +1,12 @@
+{
+  "name": "exo-ai",
+  "version": "2.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/timing.mjs && node tests/dance.mjs && node tests/account.cjs && node tests/controls.cjs && node tests/live.cjs && node tests/render.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}
